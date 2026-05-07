@@ -143,4 +143,5 @@ Neuro-cognitive Psychology, LMU Munich.
 
 ## License
 
-Code released under the MIT license. De-identified data released under CC BY 4.0. See `LICENSE` for details.
+Code released under the MIT license — see `LICENSE`.
+De-identified data and derived result tables released under CC BY 4.0 — see `LICENSE-DATA`.
