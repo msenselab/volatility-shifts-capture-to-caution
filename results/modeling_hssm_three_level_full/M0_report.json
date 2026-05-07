@@ -1,0 +1,25 @@
+{
+  "model": "M0",
+  "diagnostics": {
+    "max_rhat": 1.0065,
+    "min_ess_bulk": 608.7441,
+    "n_divergences": 0
+  },
+  "loo": {
+    "elpd_loo": -7501.498146733398,
+    "p_loo": 68.86562145020798,
+    "se": 151.6289873659237
+  },
+  "contrasts": {
+    "_meta": {
+      "v_vol_var": null,
+      "v_vol_sign": 0,
+      "v_vol_abe_var": null,
+      "v_vol_abe_sign": 0,
+      "a_vol_var": null,
+      "a_vol_sign": 0,
+      "t_vol_var": null,
+      "t_vol_sign": 0
+    }
+  }
+}

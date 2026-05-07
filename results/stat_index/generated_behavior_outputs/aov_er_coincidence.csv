@@ -1,0 +1,4 @@
+,F,DF1,DF2,p-unc,np2
+Volatility,1.683,1.0,20.0,0.209,0.078
+coincident,2.68,1.0,20.0,0.117,0.118
+Volatility:coincident,0.001,1.0,20.0,0.975,0.0

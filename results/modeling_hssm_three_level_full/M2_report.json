@@ -1,0 +1,33 @@
+{
+  "model": "M2",
+  "diagnostics": {
+    "max_rhat": 1.0116,
+    "min_ess_bulk": 646.8714,
+    "n_divergences": 0
+  },
+  "loo": {
+    "elpd_loo": -7234.512740413839,
+    "p_loo": 71.6001093571058,
+    "se": 152.3505314300198
+  },
+  "contrasts": {
+    "a_high_minus_low_log": {
+      "mean": -0.17330570211357826,
+      "sd": 0.007354460076124585,
+      "hdi_2.5": -0.18804829924653557,
+      "hdi_97.5": -0.1590119696546557,
+      "p_gt_0": 0.0,
+      "p_lt_0": 1.0
+    },
+    "_meta": {
+      "v_vol_var": null,
+      "v_vol_sign": 0,
+      "v_vol_abe_var": null,
+      "v_vol_abe_sign": 0,
+      "a_vol_var": "a_volatility",
+      "a_vol_sign": 1,
+      "t_vol_var": null,
+      "t_vol_sign": 0
+    }
+  }
+}

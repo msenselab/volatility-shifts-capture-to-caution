@@ -1,0 +1,17 @@
+{
+  "n_trials": 16800,
+  "n_subjects": 21,
+  "excluded_subs": [
+    "7",
+    "14",
+    "17"
+  ],
+  "vol_counts": {
+    "low": 8400,
+    "high": 8400
+  },
+  "abepre_counts": {
+    "absent": 8400,
+    "present": 8400
+  }
+}

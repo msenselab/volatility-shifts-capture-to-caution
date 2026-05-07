@@ -1,0 +1,4 @@
+,F,DF1,DF2,p-unc,np2
+Volatility,0.531,1.0,20.0,0.475,0.026
+switch_type,2.614,1.0,20.0,0.122,0.116
+Volatility:switch_type,2.914,1.0,20.0,0.103,0.127

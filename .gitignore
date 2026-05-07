@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# uv
+uv.lock
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# HSSM/ArviZ posterior traces (regenerable, ~2 GB; see README)
+results/modeling_hssm_three_level/*.nc
+results/modeling_hssm_three_level_full/*.nc
+*.nc.bak
+
+# Notebook checkpoints
+.ipynb_checkpoints/

@@ -1,0 +1,41 @@
+{
+  "model": "M3",
+  "diagnostics": {
+    "max_rhat": 1.0077,
+    "min_ess_bulk": 556.0875,
+    "n_divergences": 0
+  },
+  "loo": {
+    "elpd_loo": -6548.413650658318,
+    "p_loo": 90.97066234900467,
+    "se": 169.5325820127797
+  },
+  "contrasts": {
+    "a_high_minus_low_log": {
+      "mean": -1.0278753321965184,
+      "sd": 0.02300708974816523,
+      "hdi_2.5": -1.0718254535604765,
+      "hdi_97.5": -0.9817613171023127,
+      "p_gt_0": 0.0,
+      "p_lt_0": 1.0
+    },
+    "t_high_minus_low_log": {
+      "mean": 1.1367350962890377,
+      "sd": 0.0828879614236627,
+      "hdi_2.5": 0.9843547131803605,
+      "hdi_97.5": 1.305599251307698,
+      "p_gt_0": 1.0,
+      "p_lt_0": 0.0
+    },
+    "_meta": {
+      "v_vol_var": null,
+      "v_vol_sign": 0,
+      "v_vol_abe_var": "v_volatility:abepre",
+      "v_vol_abe_sign": 1,
+      "a_vol_var": "a_volatility",
+      "a_vol_sign": 1,
+      "t_vol_var": "t_volatility",
+      "t_vol_sign": 1
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "behavior_total_trials_after_subject_and_rep_filters": 57202,
+  "behavior_rt_trials_after_accuracy_rt_and_iqr_filters": 52203,
+  "behavior_er_trials_after_rt_filters": 56990,
+  "behavior_rt_exclusion_percent": 8.739204922904797,
+  "behavior_n_subjects": 21,
+  "eye_n_trials_after_base_filters": 55761,
+  "eye_n_subjects": 21,
+  "model_qiu_rt_selected15": {
+    "dataset": "Qiu RT selected-15",
+    "best_model": "M1_multiplicative",
+    "best_aic": 23461.639917678087,
+    "best_bic": 24753.63788177204,
+    "second_model": "M2_additive",
+    "delta_aic_second": 1106.410687664993,
+    "n_subjects": 15,
+    "n_trials": 40673,
+    "source_file": "analysis/results/modeling_confirmatory_selected15_m4/Qiu2024_model_comparison_subjectwise.csv"
+  },
+  "model_derived_rt_selected15": {
+    "dataset": "Derived RT selected-15",
+    "best_model": "M2_additive",
+    "best_aic": 24623.391582491317,
+    "best_bic": 25912.03311785643,
+    "second_model": "M1_multiplicative",
+    "delta_aic_second": 411.8532907545669,
+    "n_subjects": 15,
+    "n_trials": 39773,
+    "source_file": "analysis/results/modeling_derived_rt_selected15/Qiu2024_model_comparison_subjectwise.csv"
+  },
+  "model_derived_ocular_selected15": {
+    "dataset": "Derived ocular selected-15",
+    "best_model": "M1_multiplicative",
+    "best_aic": 24074.566394134108,
+    "best_bic": 24982.40098823624,
+    "second_model": "M4_boundary_state",
+    "delta_aic_second": 1.1262912005950056,
+    "n_subjects": 15,
+    "n_trials": 42026,
+    "source_file": "analysis/results/modeling_derived_ocular_selected15/Qiu2024_model_comparison_subjectwise.csv"
+  }
+}
