@@ -10,17 +10,17 @@ floor) and compares to the published rep 1-4 numbers.
 
 **RM-ANOVA**
 ```
-  Volatility            : F(1, 20) = 1.88, p = 0.185, η²p≈0.086
-  Repetition            : F(3, 60) = 41.52, p = 0.000, η²p≈0.675
-  Volatility × Repetition: F(3, 60) = 3.21, p = 0.029, η²p≈0.138
+  Volatility            : F(1, 20) = 1.09, p = 0.308, η²p≈0.052
+  Repetition            : F(3, 60) = 51.50, p = 0.000, η²p≈0.720
+  Volatility × Repetition: F(3, 60) = 5.04, p = 0.004, η²p≈0.201
 ```
 
 **LMM slope-vs-offset (LRT)**
 ```
-  χ²(1) = 1.22, p = 0.269, ΔAIC(slope−offset) = +0.78
-  slope_low  = -0.0595
-  slope_high = -0.0456
-  interaction (Δslope) = +0.0139 (SE = 0.0126, 95% CI [-0.0107, +0.0385])
+  χ²(1) = 2.37, p = 0.124, ΔAIC(slope−offset) = -0.37
+  slope_low  = -0.0652
+  slope_high = -0.0454
+  interaction (Δslope) = +0.0199 (SE = 0.0129, 95% CI [-0.0053, +0.0451])
   slope-equivalent verdict: PRESERVED (LRT p > .05)
 ```
 
@@ -28,30 +28,30 @@ floor) and compares to the published rep 1-4 numbers.
 
 | volatility | rep | mean |
 |---|---|---|
-| high | 1 | 0.431 |
-| high | 2 | 0.304 |
-| high | 3 | 0.232 |
-| high | 4 | 0.303 |
-| low | 1 | 0.420 |
-| low | 2 | 0.277 |
-| low | 3 | 0.243 |
-| low | 4 | 0.233 |
+| high | 1 | 0.454 |
+| high | 2 | 0.319 |
+| high | 3 | 0.246 |
+| high | 4 | 0.328 |
+| low | 1 | 0.457 |
+| low | 2 | 0.298 |
+| low | 3 | 0.264 |
+| low | 4 | 0.251 |
 
 ### rep 1-3 (method-faithful)  (n_subj=21, n_cells=126)
 
 **RM-ANOVA**
 ```
-  Volatility            : F(1, 20) = 0.24, p = 0.626, η²p≈0.012
-  Repetition            : F(2, 40) = 67.49, p = 0.000, η²p≈0.771
-  Volatility × Repetition: F(2, 40) = 1.36, p = 0.267, η²p≈0.064
+  Volatility            : F(1, 20) = 0.00, p = 0.985, η²p≈0.000
+  Repetition            : F(2, 40) = 82.82, p = 0.000, η²p≈0.805
+  Volatility × Repetition: F(2, 40) = 1.42, p = 0.253, η²p≈0.066
 ```
 
 **LMM slope-vs-offset (LRT)**
 ```
-  χ²(1) = 0.44, p = 0.508, ΔAIC(slope−offset) = +1.56
-  slope_low  = -0.0886
-  slope_high = -0.0995
-  interaction (Δslope) = -0.0109 (SE = 0.0164, 95% CI [-0.0431, +0.0213])
+  χ²(1) = 0.20, p = 0.656, ΔAIC(slope−offset) = +1.80
+  slope_low  = -0.0966
+  slope_high = -0.1044
+  interaction (Δslope) = -0.0077 (SE = 0.0173, 95% CI [-0.0417, +0.0263])
   slope-equivalent verdict: PRESERVED (LRT p > .05)
 ```
 
@@ -59,12 +59,12 @@ floor) and compares to the published rep 1-4 numbers.
 
 | volatility | rep | mean |
 |---|---|---|
-| high | 1 | 0.431 |
-| high | 2 | 0.304 |
-| high | 3 | 0.232 |
-| low | 1 | 0.420 |
-| low | 2 | 0.277 |
-| low | 3 | 0.243 |
+| high | 1 | 0.454 |
+| high | 2 | 0.319 |
+| high | 3 | 0.246 |
+| low | 1 | 0.457 |
+| low | 2 | 0.298 |
+| low | 3 | 0.264 |
 
 
 ## Target latency (ms)
@@ -73,17 +73,17 @@ floor) and compares to the published rep 1-4 numbers.
 
 **RM-ANOVA**
 ```
-  Volatility            : F(1, 20) = 4.82, p = 0.040, η²p≈0.194
-  Repetition            : F(3, 60) = 6.58, p = 0.001, η²p≈0.247
-  Volatility × Repetition: F(3, 60) = 4.24, p = 0.009, η²p≈0.175
+  Volatility            : F(1, 20) = 0.21, p = 0.653, η²p≈0.010
+  Repetition            : F(3, 60) = 10.64, p = 0.000, η²p≈0.347
+  Volatility × Repetition: F(3, 60) = 4.48, p = 0.007, η²p≈0.183
 ```
 
 **LMM slope-vs-offset (LRT)**
 ```
-  χ²(1) = 5.44, p = 0.020, ΔAIC(slope−offset) = -3.44
-  slope_low  = -19.8278
-  slope_high = +4.4248
-  interaction (Δslope) = +24.2526 (SE = 10.3022, 95% CI [+4.0603, +44.4449])
+  χ²(1) = 4.35, p = 0.037, ΔAIC(slope−offset) = -2.35
+  slope_low  = -25.4117
+  slope_high = +1.8540
+  interaction (Δslope) = +27.2656 (SE = 12.9810, 95% CI [+1.8228, +52.7085])
   slope-equivalent verdict: NOT PRESERVED (LRT p <= .05)
 ```
 
@@ -91,30 +91,30 @@ floor) and compares to the published rep 1-4 numbers.
 
 | volatility | rep | mean |
 |---|---|---|
-| high | 1 | 528.0 |
-| high | 2 | 487.3 |
-| high | 3 | 483.1 |
-| high | 4 | 544.1 |
-| low | 1 | 514.5 |
-| low | 2 | 460.7 |
-| low | 3 | 442.9 |
-| low | 4 | 454.3 |
+| high | 1 | 589.8 |
+| high | 2 | 535.4 |
+| high | 3 | 538.8 |
+| high | 4 | 594.8 |
+| low | 1 | 609.6 |
+| low | 2 | 542.8 |
+| low | 3 | 517.5 |
+| low | 4 | 533.3 |
 
 ### rep 1-3 (method-faithful)  (n_subj=21, n_cells=126)
 
 **RM-ANOVA**
 ```
-  Volatility            : F(1, 20) = 2.18, p = 0.155, η²p≈0.098
-  Repetition            : F(2, 40) = 13.98, p = 0.000, η²p≈0.412
-  Volatility × Repetition: F(2, 40) = 1.12, p = 0.337, η²p≈0.053
+  Volatility            : F(1, 20) = 0.01, p = 0.946, η²p≈0.000
+  Repetition            : F(2, 40) = 24.23, p = 0.000, η²p≈0.548
+  Volatility × Repetition: F(2, 40) = 2.25, p = 0.119, η²p≈0.101
 ```
 
 **LMM slope-vs-offset (LRT)**
 ```
-  χ²(1) = 0.99, p = 0.320, ΔAIC(slope−offset) = +1.01
-  slope_low  = -35.8234
-  slope_high = -22.4139
-  interaction (Δslope) = +13.4095 (SE = 13.4483, 95% CI [-12.9493, +39.7682])
+  χ²(1) = 1.29, p = 0.256, ΔAIC(slope−offset) = +0.71
+  slope_low  = -46.0242
+  slope_high = -25.4769
+  interaction (Δslope) = +20.5473 (SE = 18.0296, 95% CI [-14.7907, +55.8853])
   slope-equivalent verdict: PRESERVED (LRT p > .05)
 ```
 
@@ -122,12 +122,12 @@ floor) and compares to the published rep 1-4 numbers.
 
 | volatility | rep | mean |
 |---|---|---|
-| high | 1 | 528.0 |
-| high | 2 | 487.3 |
-| high | 3 | 483.1 |
-| low | 1 | 514.5 |
-| low | 2 | 460.7 |
-| low | 3 | 442.9 |
+| high | 1 | 589.8 |
+| high | 2 | 535.4 |
+| high | 3 | 538.8 |
+| low | 1 | 609.6 |
+| low | 2 | 542.8 |
+| low | 3 | 517.5 |
 
 
 ## RT cost (ms)

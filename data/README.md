@@ -4,7 +4,37 @@ This folder contains **generated/merged CSVs** created from the raw MATLAB expor
 
 - Behavior merge script: `code/merge_behavior.py` (raw `.mat` → `behavior_all.csv` + `behavior_info.csv`)
 - Eye-tracking merge script: `code/merge_eyetracking.py` (raw `.mat` → `eyetracking_all.csv`)
+- Eye-tracking recovery script: `code/recover_eyetracking_from_edf.py` (raw `.edf` → `eyetracking_all_recovered.csv`)
 - Raw `.mat` files live under `data/raw/behavior/` and `data/raw/eyetracking/`.
+
+## Which eye-tracking file to use
+
+Two merged eye-tracking tables are shipped, with **identical columns and row count**:
+
+- **`eyetracking_all_recovered.csv` — the canonical analysis input.** Every analysis
+  script and figure in this release reads this file. Use it to reproduce the paper.
+- **`eyetracking_all.csv` — the original export, kept for transparency.** Reproduces the
+  earlier, pre-recovery numbers.
+
+**Why a recovered file exists.** The original EyeLink→MATLAB export
+(`vs_vol_eyedata.m`) wrote a trial's gaze summary only when at least one *new* fixation
+began inside the fixation-cross window (`fNfix > 0 && sNfix > 0`). An observer who simply
+held fixation from the inter-trial interval produced no new fixation event in that window,
+so the trial's real search fixations were discarded and the trial appeared as `snfix == 0`
+in `eyetracking_all.csv`. `recover_eyetracking_from_edf.py` reconstructs the gaze measures
+for those trials directly from the raw EDF files, exactly replicating the export's
+`identify_fix_targets()` logic (it reproduces the exported values at ~100% on every
+export-written trial, which validates the reconstruction). 4,380 trials are recovered
+across the retained sample; the six gaze columns (`snfix`, `first_fix`, `tar_latency`,
+`dist_latency`, `final_target_dwell_time`, `first_fix_latency`) are refilled and all other
+columns are unchanged. See `results/report/trial_recovery_audit.md`,
+`results/report/tar_latency_zero_sentinel_audit.md`, and the published-vs-masked-vs-recovered
+comparisons printed by `recovered_contrasts_audit.py` / `recovered_first_saccade_audit.py`.
+
+The raw EyeLink `.edf` files (~4.5 GB) are too large to ship here; the already-recovered
+CSV is provided instead. To rebuild it, obtain the EDFs from the authors, place them in
+`data/raw/eyetracking_edf/` (as `VP_s<sub>_exp<session>.edf`), and run
+`code/recover_eyetracking_from_edf.py`.
 
 The mapping below is grounded in how the analysis notebooks group/plot variables (e.g., factor names used for plot legends).
 

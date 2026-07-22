@@ -4,7 +4,7 @@ Build the four publication figures for results.md.
 Fig 2 — Trial-pooled signatures:
         (A) Mean RT in the trial-weighted 4-cell Volatility × Distractor design
             (the omnibus 2×2 ANOVA) — approximately additive, V×D interaction n.s.
-        (B) Trial-pooled per-subject RT-defined distractor interference.
+        (B) Error rate in the same Volatility × Distractor design.
         (C) Trial-pooled first-saccade-to-distractor proportion on present trials.
 
 Fig 3 — Distractor-absent volatility profile:
@@ -22,7 +22,7 @@ Fig 5 — Computational modelling:
         (C) LOO Δelpd bars: M3 vs {M1, M2, M0}
         (D) Reduced VKF RT model comparison: drift, boundary, and joint models
 
-Output: data_release/figures/
+Output: /dss/studies/volatility-in-suppression/manuscript/figures/
 
 Usage:
     uv run python code/make_results_figures.py
@@ -36,6 +36,7 @@ import arviz as az
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from scipy import stats
 
 import plot_config as pc
 
@@ -86,8 +87,8 @@ def load_behavior() -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def load_eye() -> pd.DataFrame:
-    """Load eyetracking_all.csv and apply the same cleaning as analyze_eyetracking.py."""
-    dat = pd.read_csv(DERIVED / "eyetracking_all.csv")
+    """Load the eye-tracking table and apply the same cleaning as analyze_eyetracking.py."""
+    dat = pd.read_csv(DERIVED / "eyetracking_all_recovered.csv")
     dat["sub"] = dat["sub"].astype(str).str.replace(r"\D", "", regex=True)
     dat = dat[~dat["sub"].isin(EXCLUDED_SUBS)].copy()
 
@@ -104,6 +105,21 @@ def load_eye() -> pd.DataFrame:
         dat = dat[dat["outlier"] == 0].copy()
     dat = dat[dat["correct"] == 1].copy()
     dat = dat[dat["dist_rep"] <= MAX_DIST_REP].copy()
+    dat["rt_ms"] = dat["rt"] * 1000
+    return dat
+
+
+def load_eye_uncapped() -> pd.DataFrame:
+    """As load_eye but WITHOUT the rep 1-3 cap, for trial-pooled (all run position) summaries."""
+    dat = pd.read_csv(DERIVED / "eyetracking_all_recovered.csv")
+    dat["sub"] = dat["sub"].astype(str).str.replace(r"\D", "", regex=True)
+    dat = dat[~dat["sub"].isin(EXCLUDED_SUBS)].copy()
+    for col in ["tar_latency", "dist_latency", "first_fix_latency"]:
+        if col in dat.columns:
+            dat.loc[dat[col] < 0, col] = np.nan
+    if "outlier" in dat.columns:
+        dat = dat[dat["outlier"] == 0].copy()
+    dat = dat[dat["correct"] == 1].copy()
     dat["rt_ms"] = dat["rt"] * 1000
     return dat
 
@@ -168,6 +184,41 @@ def plot_paired_bars(ax, data, dv, *, ylabel, title=None, ylim=None,
     ax.spines[["top", "right"]].set_visible(False)
 
 
+def _stars(p):
+    """Conventional significance markers; 'n.s.' when the contrast is not reliable."""
+    if p < 0.001:
+        return "***"
+    if p < 0.01:
+        return "**"
+    if p < 0.05:
+        return "*"
+    return "n.s."
+
+
+def annotate_paired_sig(ax, data, dv, *, x0=0, x1=1, y=None, pad=0.04):
+    """Draw a bracket with a significance marker for the paired high-vs-low contrast.
+
+    Reviewer 1 (minor 1.7) and Reviewer 3 (Figs 2-3) asked for significant effects to
+    be indicated directly in the panels. Only the planned high-vs-low paired contrast
+    is annotated; we deliberately do not decorate every ANOVA term.
+    """
+    agg = data.groupby(["sub", "volatility"], as_index=False)[dv].mean()
+    wide = agg.pivot(index="sub", columns="volatility", values=dv).reindex(columns=VOL_ORDER).dropna()
+    t, p = stats.ttest_rel(wide[VOL_ORDER[0]], wide[VOL_ORDER[1]])
+
+    lo, hi = ax.get_ylim()
+    span = hi - lo
+    if y is None:
+        y = max(wide.values.max(), 0) + pad * span
+        y = min(y, hi - 0.10 * span)
+    h = 0.02 * span
+    ax.plot([x0, x0, x1, x1], [y, y + h, y + h, y], lw=0.8, color="black", clip_on=False)
+    marker = _stars(p)
+    ax.text((x0 + x1) / 2, y + h, marker, ha="center",
+            va="bottom", fontsize=8 if marker != "n.s." else 6.5, clip_on=False)
+    return p
+
+
 def plot_repetition_lines(ax, data, dv, *, ylabel, title=None,
                           x_levels=(1, 2, 3), x_label="Same-location run position"):
     """Two-line (volatility) plot across distractor-repetition levels with SEM bars."""
@@ -229,8 +280,21 @@ def _plot_grouped_2x2_bars(ax, data, *, dv, x_var, x_levels, hue_var, hue_levels
               handlelength=1.2, handletextpad=0.5, borderpad=0.3)
 
 
-def figure2_paradox(dat_rt, eye):
-    """Three trial-pooled panels: omnibus 2×2, RT interference, capture."""
+def _annotate_main_effect(ax, text):
+    """Place the primary omnibus effect directly inside a Figure 2 panel."""
+    ax.text(0.98, 0.96, text, transform=ax.transAxes,
+            ha="right", va="top", fontsize=7,
+            bbox=dict(boxstyle="round,pad=0.22", facecolor="white",
+                      edgecolor="0.65", linewidth=0.5, alpha=0.9))
+
+
+def figure2_paradox(dat_rt, dat_er, eye):
+    """Three trial-pooled panels: omnibus 2x2 RT, 2x2 error rate, capture.
+
+    Panel B previously showed trial-pooled RT interference, which Reviewer 3 noted
+    duplicates the RT information already in Panel A while the error-rate result
+    reported in the text went unplotted. Panel B now shows error rate.
+    """
     pc.set_nature_style()
 
     # ---- Panel A data: trial-weighted 4-cell mean RT (V × D) ------------------
@@ -242,19 +306,21 @@ def figure2_paradox(dat_rt, eye):
     cell_rt = cell_rt.rename(columns={"Volatility": "volatility",
                                       "Abe_Pre": "distractor"})
 
-    # ---- Panel B data: trial-pooled RT-defined interference -------------------
-    # Each subject contributes the raw present-minus-absent mean within each
-    # volatility regime. This is intentionally not rep-equal weighted.
-    sub_pool = dat_rt.groupby(["sub", "Volatility", "Abe_Pre"],
-                              as_index=False).agg(rt_ms=("rt_ms", "mean"))
-    rt_wide = sub_pool.pivot(index=["sub", "Volatility"],
-                             columns="Abe_Pre", values="rt_ms").reset_index()
-    rt_wide["rt_cost"] = rt_wide["present"] - rt_wide["absent"]
-    rt_cost = rt_wide[["sub", "Volatility", "rt_cost"]]
-    rt_cost = rt_cost.rename(columns={"Volatility": "volatility"})
+    # ---- Panel B data: trial-pooled error rate (V × D) ------------------------
+    # Reviewer 3 asked for the error-rate result to be shown rather than a second
+    # view of the same RT data. Each subject contributes one error rate per cell.
+    cell_er = dat_er.groupby(["sub", "Volatility", "Abe_Pre"], as_index=False).agg(
+        error_pct=("correct", lambda s: 100.0 * (1 - s.mean())))
+    cell_er = cell_er.rename(columns={"Volatility": "volatility",
+                                      "Abe_Pre": "distractor"})
 
-    # ---- Panel C data: oculomotor capture (first saccade to distractor) ------
-    eye_present = eye[eye["dist_present"].astype(str).str.lower() == "present"].copy()
+    # ---- Panel C data: trial-pooled oculomotor capture -----------------------
+    # This is a trial-pooled panel (matching A/B), so capture is pooled over ALL
+    # same-location run positions, not the rep 1-3 subset used for the eye
+    # measures. Conditioned on a first saccade having occurred (first_fix present).
+    eye_all = load_eye_uncapped()
+    eye_present = eye_all[(eye_all["dist_present"].astype(str).str.lower() == "present")
+                          & eye_all["first_fix"].notna()].copy()
     fdfix = eye_present.groupby(["sub", "volatility"], as_index=False).agg(
         fdfix_prop=("first_fix", lambda s: (s == "Dist").mean()))
 
@@ -269,21 +335,26 @@ def figure2_paradox(dat_rt, eye):
         ylabel="Reaction time (ms)",
         title="A  Trial-weighted mean RT",
         ylim=(0, 1500))
+    _annotate_main_effect(axes[0], "Distractor\np < .001")
 
     # ---- Panel B -------------------------------------------------------------
-    plot_paired_bars(
-        axes[1], rt_cost, "rt_cost",
-        ylabel="Interference (present − absent, ms)",
-        title="B  Trial-pooled RT interference",
-        ylim=(-30, 380))
-    axes[1].axhline(0, color="black", linewidth=0.5, zorder=0)
+    _plot_grouped_2x2_bars(
+        axes[1], cell_er, dv="error_pct",
+        x_var="distractor", x_levels=["absent", "present"],
+        hue_var="volatility", hue_levels=VOL_ORDER, palette=COL_VOL,
+        hue_label=VOL_LABEL,
+        ylabel="Error rate (%)",
+        title="B  Trial-pooled error rate",
+        ylim=(0, 6))
+    _annotate_main_effect(axes[1], "Volatility\np = .017")
 
     # ---- Panel C -------------------------------------------------------------
     plot_paired_bars(
         axes[2], fdfix, "fdfix_prop",
         ylabel="First saccade to distractor (proportion)",
         title="C  Oculomotor capture",
-        ylim=(0, 0.92))
+        ylim=(0, 1.0))
+    _annotate_main_effect(axes[2], "Volatility\np < .001")
 
     fig.tight_layout(w_pad=1.5)
     fig.savefig(FIG_DIR / "fig2_paradox.png", dpi=300)
@@ -292,14 +363,76 @@ def figure2_paradox(dat_rt, eye):
     print("  fig2_paradox.{png,pdf}")
 
 
-def figure3_absent_profile(dat_rt, dat_er, eye):
-    """Primary distractor-absent volatility profile.
+# ---------------------------------------------------------------------------
+# Figure 3 — Three-stage decomposition
+# ---------------------------------------------------------------------------
 
-    The figure visualises the five-measure family used for the repetition-
-    unconfounded high-versus-low volatility contrast in §3.6.
-    """
+def figure3_three_stages(dat_er, eye):
+    """Repetition-aware capture, post-capture dwell, and absent-trial verification."""
     pc.set_nature_style()
 
+    eye_present = eye[eye["dist_present"].astype(str).str.lower() == "present"].copy()
+
+    # Capture by same-location run position (present trials)
+    fdfix = eye_present[eye_present["dist_rep"].between(1, 3)].copy()
+    fdfix["fdfix_prop"] = (fdfix["first_fix"] == "Dist").astype(float)
+
+    # L2: distractor dwell — strict (only when first fixation was distractor)
+    distfix = eye_present[eye_present["first_fix"] == "Dist"]
+    fdfixdur = distfix.groupby(["sub", "volatility"], as_index=False).agg(
+        fdfixdur=("fdfixdur", "mean")).dropna()
+
+    # L3: absent-trial target latency, avoiding distractor-location repetition.
+    eye_absent = eye[eye["dist_present"].astype(str).str.lower() == "absent"].copy()
+    tarlat = eye_absent.groupby(["sub", "volatility"], as_index=False).agg(
+        tar_latency=("tar_latency", "mean")).dropna()
+
+    # ER for the inset (speed-accuracy tradeoff), absent trials only.
+    er = dat_er[dat_er["Abe_Pre"] == "absent"].groupby(["sub", "Volatility"], as_index=False).agg(
+        er=("correct", lambda s: 1 - s.mean())).rename(columns={"Volatility": "volatility"})
+
+    fig, axes = plt.subplots(1, 3, figsize=(pc.FIG_WIDTH_DOUBLE, 3.2))
+
+    plot_repetition_lines(axes[0], fdfix, "fdfix_prop",
+                          ylabel="First saccade to distractor\n(proportion)",
+                          title="A  Capture by run position")
+
+    plot_paired_bars(axes[1], fdfixdur, "fdfixdur",
+                     ylabel="First distractor dwell (ms)",
+                     title="B  Disengagement")
+    # Annotate the null result
+    axes[1].text(0.5, 0.92, "n.s.", transform=axes[1].transAxes,
+                 ha="center", fontsize=9, fontweight="bold")
+
+    plot_paired_bars(axes[2], tarlat, "tar_latency",
+                     ylabel="Target latency (ms)",
+                     title="C  Absent-trial verification")
+
+    # Overlay error rate as a line + SEM error bars on a right-hand y-axis.
+    # Speed-accuracy tradeoff: latency rises *and* error rate falls under high vol.
+    er_means = er.groupby("volatility")["er"].mean().reindex(VOL_ORDER) * 100
+    er_sems = er.groupby("volatility")["er"].sem().reindex(VOL_ORDER) * 100
+    ax_er = axes[2].twinx()
+    ax_er.errorbar([0, 1], er_means.values, yerr=er_sems.values,
+                   fmt="o-", color="#222222", markerfacecolor="white",
+                   markeredgecolor="#222222", markeredgewidth=1.0,
+                   markersize=6, linewidth=1.2, capsize=3, capthick=0.8,
+                   zorder=10, label="Error rate")
+    ax_er.set_ylabel("Error rate (%)", color="#222222")
+    ax_er.tick_params(axis="y", colors="#222222")
+    ax_er.set_ylim(0, 6)
+    ax_er.spines[["top"]].set_visible(False)
+    ax_er.spines["right"].set_color("#222222")
+
+    fig.tight_layout()
+    fig.savefig(FIG_DIR / "fig3_three_stages.png", dpi=300)
+    fig.savefig(FIG_DIR / "fig3_three_stages.pdf")
+    plt.close(fig)
+    print("  fig3_three_stages.{png,pdf}")
+
+
+def _absent_panels(dat_rt, dat_er, eye):
+    """Per-subject × volatility cell means for the five distractor-absent measures."""
     eye_absent = eye[eye["dist_present"].astype(str).str.lower() == "absent"].copy()
 
     rt_absent = dat_rt[dat_rt["Abe_Pre"] == "absent"].groupby(
@@ -322,65 +455,75 @@ def figure3_absent_profile(dat_rt, dat_er, eye):
         final_target_dwell_time=("final_target_dwell_time", "mean")
     ).dropna()
 
-    panels = [
+    return [
         (rt_absent, "rt_ms", "Reaction time (ms)", "A  Response time", (700, 1300), "ms"),
         (er_absent, "er", "Error rate (%)", "B  Error rate", (0, 6), "pp"),
-        (tar_latency, "tar_latency", "Target latency (ms)", "C  Target acquisition", (200, 510), "ms"),
+        (tar_latency, "tar_latency", "Target latency (ms)", "C  Target acquisition", (200, 620), "ms"),
         (fix_count, "snfix", "Total fixations", "D  Search prolongation", (1.3, 3.7), "fix"),
         (final_dwell, "final_target_dwell_time", "Final-target dwell (ms)", "E  Verification dwell", (200, 800), "ms"),
     ]
 
-    fig, axes = plt.subplots(2, 3, figsize=(pc.FIG_WIDTH_DOUBLE, 5.3))
-    axes = axes.ravel()
 
-    for ax, (data, dv, ylabel, title, ylim, _) in zip(axes[:5], panels):
-        plot_paired_bars(ax, data, dv, ylabel=ylabel, title=title, ylim=ylim)
+def figure4_absent_profile(dat_rt, dat_er, eye):
+    """Figure 3: single-panel effect-size forest for the five distractor-absent measures.
 
-    # Panel F: compact signed effect summary. Native-unit annotations preserve
-    # interpretability while the shared x-axis uses within-subject dz units.
-    ax = axes[5]
+    The per-participant paired-bar panels moved to Supplementary Figure S3
+    (`figureS3_absent_paired`); the main figure shows the converging direction and
+    magnitudes without implying five independent confirmatory tests.
+    """
+    pc.set_nature_style()
+    panels = _absent_panels(dat_rt, dat_er, eye)
+
+    fig, ax = plt.subplots(figsize=(pc.FIG_WIDTH_SINGLE, 2.9))
     summary_rows = []
     for data, dv, ylabel, _, _, unit in panels:
         wide = data.pivot(index="sub", columns="volatility", values=dv).reindex(columns=VOL_ORDER)
-        diff = wide["high"] - wide["low"]
-        mean_raw = diff.mean()
-        sd_diff = diff.std(ddof=1)
-        dz = mean_raw / sd_diff
-        ci = 1.96 * diff.sem() / sd_diff
-        summary_rows.append((ylabel, dz, dz - ci, dz + ci, mean_raw, unit))
+        diff = (wide["high"] - wide["low"]).dropna()
+        dz = diff.mean() / diff.std(ddof=1)
+        ci = 1.96 * diff.sem() / diff.std(ddof=1)
+        summary_rows.append((dz, dz - ci, dz + ci, diff.mean(), unit))
 
-    y = np.arange(len(summary_rows))
-    means = np.array([row[1] for row in summary_rows])
-    lows = np.array([row[2] for row in summary_rows])
-    highs = np.array([row[3] for row in summary_rows])
     labels = ["RT", "Error", "Target\nlatency", "Fixations", "Final\ndwell"]
-
     ax.axvline(0, color="black", linewidth=0.6)
-    for i, (mean, lo, hi) in enumerate(zip(means, lows, highs)):
+    for i, (mean, lo, hi, raw, unit) in enumerate(summary_rows):
         color = COL_VOL["high"] if mean >= 0 else COL_VOL["low"]
-        ax.plot([lo, hi], [i, i], color=color, linewidth=1.4)
-        ax.scatter(mean, i, color=color, edgecolor="white", linewidth=0.5, s=28, zorder=3)
-        raw = summary_rows[i][4]
-        unit = summary_rows[i][5]
-        if unit == "ms":
-            native = f"{raw:+.0f} {unit}"
-        else:
-            native = f"{raw:+.1f} {unit}"
-        ax.text(0.92, i, native, va="center", ha="left", fontsize=7)
-    ax.set_yticks(y)
+        ax.plot([lo, hi], [i, i], color=color, linewidth=1.6)
+        ax.scatter(mean, i, color=color, edgecolor="white", linewidth=0.5, s=32, zorder=3)
+        native = f"{raw:+.0f} {unit}" if unit == "ms" else f"{raw:+.1f} {unit}"
+        ax.text(1.28, i, native, va="center", ha="right", fontsize=7)
+    ax.set_yticks(np.arange(len(labels)))
     ax.set_yticklabels(labels)
     ax.invert_yaxis()
-    ax.set_xlabel("High − low volatility (paired dz)")
+    ax.set_xlabel("High − low volatility (paired $d_z$, ±95% CI)")
     ax.set_xlim(-0.95, 1.35)
     ax.set_xticks([-0.5, 0, 0.5, 1.0])
-    ax.set_title("F  Paired contrasts", loc="left", fontweight="bold")
     ax.spines[["top", "right"]].set_visible(False)
 
-    fig.tight_layout(w_pad=1.3, h_pad=1.4)
-    fig.savefig(FIG_DIR / "fig3_absent_profile.png", dpi=300)
-    fig.savefig(FIG_DIR / "fig3_absent_profile.pdf")
+    fig.tight_layout()
+    fig.savefig(FIG_DIR / "fig4_absent_profile.png", dpi=300)
+    fig.savefig(FIG_DIR / "fig4_absent_profile.pdf")
     plt.close(fig)
-    print("  fig3_absent_profile.{png,pdf}")
+    print("  fig4_absent_profile.{png,pdf}")
+
+
+def figureS3_absent_paired(dat_rt, dat_er, eye):
+    """Supplementary Figure S3: per-participant paired bars for the five measures."""
+    pc.set_nature_style()
+    panels = _absent_panels(dat_rt, dat_er, eye)
+
+    fig, axes = plt.subplots(2, 3, figsize=(pc.FIG_WIDTH_DOUBLE, 5.3))
+    axes = axes.ravel()
+    for ax, (data, dv, ylabel, title, ylim, _) in zip(axes[:5], panels):
+        plot_paired_bars(ax, data, dv, ylabel=ylabel, title=title, ylim=ylim)
+        lo, hi = ylim
+        annotate_paired_sig(ax, data, dv, y=lo + 0.86 * (hi - lo))
+    axes[5].axis("off")
+
+    fig.tight_layout(w_pad=1.3, h_pad=1.4)
+    fig.savefig(FIG_DIR / "figS2_absent_paired.png", dpi=300)
+    fig.savefig(FIG_DIR / "figS2_absent_paired.pdf")
+    plt.close(fig)
+    print("  figS2_absent_paired.{png,pdf}")
 
 
 # ---------------------------------------------------------------------------
@@ -437,19 +580,8 @@ def _load_vkf_comparison() -> pd.DataFrame:
 def figure5_modeling():
     pc.set_nature_style()
 
-    m1_path = DDM_DIR / "M1_idata.nc"
-    m2_path = DDM_DIR / "M2_idata.nc"
-    if not (m1_path.exists() and m2_path.exists()):
-        print(
-            "[figure5_modeling] Skipping — HSSM InferenceData (.nc) files not found.\n"
-            f"  Expected: {m1_path} and {m2_path}\n"
-            "  Run `uv run python code/fit_hssm_ddm_three_level.py` first to (re)generate them.\n"
-            "  (The pre-rendered fig5_modeling.{png,pdf} are shipped under figures/.)"
-        )
-        return
-
-    m1 = az.from_netcdf(m1_path)
-    m2 = az.from_netcdf(m2_path)
+    m1 = az.from_netcdf(DDM_DIR / "M1_idata.nc")
+    m2 = az.from_netcdf(DDM_DIR / "M2_idata.nc")
     loo = pd.read_csv(DDM_DIR / "loo_comparison.csv", index_col=0)
     vkf = _load_vkf_comparison()
 
@@ -589,13 +721,15 @@ def figure5_modeling():
 # Figure 4 — Learning dynamics
 # ---------------------------------------------------------------------------
 
-def figure4_learning(dat_rt, eye):
+def figure3_learning(dat_rt, eye):
     pc.set_nature_style()
 
-    # L1 capture across repetitions (present trials only — dist_rep>=1)
+    # L1 capture across repetitions (present trials only — dist_rep>=1); capture is
+    # conditioned on a first saccade having occurred (first_fix present).
     eye_present = eye[(eye["dist_present"].astype(str).str.lower() == "present") &
                       (eye["dist_rep"].between(1, 3))].copy()
-    eye_present["fdfix"] = (eye_present["first_fix"] == "Dist").astype(float)
+    eye_capture = eye_present[eye_present["first_fix"].notna()].copy()
+    eye_capture["fdfix"] = (eye_capture["first_fix"] == "Dist").astype(float)
 
     # Target latency across repetitions (present trials only)
     tarlat = eye_present.dropna(subset=["tar_latency"])
@@ -614,7 +748,7 @@ def figure4_learning(dat_rt, eye):
 
     fig, axes = plt.subplots(1, 3, figsize=(pc.FIG_WIDTH_DOUBLE, 3.2))
 
-    plot_repetition_lines(axes[0], eye_present, "fdfix",
+    plot_repetition_lines(axes[0], eye_capture, "fdfix",
                           ylabel="First saccade to distractor\n(proportion)",
                           title="A")
     plot_repetition_lines(axes[1], tarlat, "tar_latency",
@@ -625,10 +759,10 @@ def figure4_learning(dat_rt, eye):
                           title="C")
 
     fig.tight_layout()
-    fig.savefig(FIG_DIR / "fig4_learning.png", dpi=300)
-    fig.savefig(FIG_DIR / "fig4_learning.pdf")
+    fig.savefig(FIG_DIR / "fig3_learning.png", dpi=300)
+    fig.savefig(FIG_DIR / "fig3_learning.pdf")
     plt.close(fig)
-    print("  fig4_learning.{png,pdf}")
+    print("  fig3_learning.{png,pdf}")
 
 
 # ---------------------------------------------------------------------------
@@ -643,10 +777,16 @@ def main():
           f"eye trials = {len(eye)}, n_subj = {eye['sub'].nunique()}")
 
     print("Generating figures...")
-    figure2_paradox(dat_rt, eye)
-    figure3_absent_profile(dat_rt, dat_er, eye)
-    figure4_learning(dat_rt, eye)
-    figure5_modeling()
+    figure2_paradox(dat_rt, dat_er, eye)
+    figure4_absent_profile(dat_rt, dat_er, eye)
+    figureS3_absent_paired(dat_rt, dat_er, eye)
+    figure3_learning(dat_rt, eye)
+    try:
+        figure5_modeling()
+    except FileNotFoundError:
+        print("  fig5_modeling: SKIPPED (HSSM *_idata.nc not present; "
+              "run code/fit_hssm_ddm_three_level.py to regenerate — see README). "
+              "Pre-rendered figures/fig5_modeling.{png,pdf} is shipped.")
     print(f"All figures written to {FIG_DIR}")
 
 

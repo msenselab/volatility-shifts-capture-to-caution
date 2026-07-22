@@ -54,7 +54,7 @@ except ImportError as exc:  # pragma: no cover
 
 ROOT = Path(__file__).resolve().parents[1]
 BEH_CSV = ROOT / "data" / "behavior_all.csv"
-EYE_CSV = ROOT / "data" / "eyetracking_all.csv"
+EYE_CSV = ROOT / "data" / "eyetracking_all_recovered.csv"
 REPORT_MD = ROOT / "results" / "report" / "equivalence_and_correction_audit.md"
 
 EXC = ["7", "14", "17"]

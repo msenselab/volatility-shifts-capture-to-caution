@@ -3,14 +3,14 @@ name = "volatility-in-suppression-release"
 version = "1.0.0"
 description = "Public data + code release for: Environmental volatility shifts visual search from capture to caution"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11,<3.14"
 dependencies = [
     "numpy>=1.24",
     "pandas>=2.0",
     "scipy>=1.10",
     "matplotlib>=3.7",
     "seaborn>=0.12",
-    "pingouin>=0.5.3",
+    "pingouin>=0.5.3,<0.6",
     "statsmodels>=0.14",
     "arviz>=0.17",
 ]
@@ -21,4 +21,10 @@ modeling = [
     "pymc>=5.10",
     "numpyro>=0.13",
     "jax>=0.4.20",
+]
+# For rebuilding eyetracking_all_recovered.csv from the raw EyeLink EDF files
+# (recover_eyetracking_from_edf.py). The EDFs are ~4.5 GB and are not shipped
+# in this release; see README ("Rebuild the recovered eye-tracking CSV").
+recovery = [
+    "eyelinkio>=0.3",
 ]

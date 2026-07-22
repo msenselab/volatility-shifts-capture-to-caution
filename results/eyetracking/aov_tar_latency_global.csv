@@ -1,4 +1,4 @@
 ,F,DF1,DF2,p-unc,np2
-volatility,3.968,1.0,20.0,0.06,0.166
-dist_present,132.045,1.0,20.0,0.0,0.868
-volatility:dist_present,0.164,1.0,20.0,0.69,0.008
+volatility,0.012,1.0,20.0,0.914,0.001
+dist_present,168.803,1.0,20.0,0.0,0.894
+volatility:dist_present,0.416,1.0,20.0,0.526,0.02

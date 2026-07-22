@@ -40,7 +40,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import stats_helpers as sh  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-EYE_CSV = ROOT / "data" / "eyetracking_all.csv"
+EYE_CSV = ROOT / "data" / "eyetracking_all_recovered.csv"
 REPORT_MD = ROOT / "results" / "report" / "first_saccade_latency_audit.md"
 
 EXC = ["7", "14", "17"]

@@ -328,7 +328,7 @@ def save_results(results: dict, out_dir: Path):
 def main():
     _ROOT = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description='Eye-tracking analysis for volatility study')
-    parser.add_argument('--data', type=Path, default=_ROOT / 'data' / 'eyetracking_all.csv')
+    parser.add_argument('--data', type=Path, default=_ROOT / 'data' / 'eyetracking_all_recovered.csv')
     parser.add_argument('--out', type=Path, default=_ROOT / 'results' / 'eyetracking')
     parser.add_argument('--exclude', nargs='*', default=DEFAULT_EXCLUDED_SUBS)
     args = parser.parse_args()

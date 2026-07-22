@@ -126,13 +126,15 @@ def draw_panel_a(ax) -> None:
         for a in angles:
             x, y = radius * np.cos(np.deg2rad(a)), radius * np.sin(np.deg2rad(a))
             if np.isclose(radius, 1.35) and np.isclose(a, target_angle):
-                draw_bar(ax, x, y, angle=12, notch_top=True, color="#D0D0D0", edge="#B8B8B8", width=0.09, height=0.46)
+                # rotated_points rotates counter-clockwise, so a right-tilted bar
+                # (top leaning right, as described in the text) needs a negative angle.
+                draw_bar(ax, x, y, angle=-12, notch_top=True, color="#D0D0D0", edge="#B8B8B8", width=0.09, height=0.46)
             elif np.isclose(radius, 1.35) and np.isclose(a, distractor_angle):
                 draw_bar(
                     ax,
                     x,
                     y,
-                    angle=-45,
+                    angle=45,
                     notch_top=False,
                     color="#D0D0D0",
                     edge="#B8B8B8",
