@@ -15,22 +15,14 @@ Two routes through which volatility reaches selective attention:
 
 In this design, the structural route accounts for volatility's apparent effect on early selection, and the modulatory route carries its post-selective signature.
 
-## Eye-tracking data: original vs. recovered
+## Eye-tracking data
 
-Two merged eye-tracking tables are shipped, with **identical columns and row count**:
-
-- **`data/eyetracking_all_recovered.csv` — the canonical analysis input.** Every analysis
-  script and figure in this release reads this file.
-- **`data/eyetracking_all.csv` — the original export, kept for transparency.**
-
-The original EyeLink→MATLAB export discarded a trial's gaze summary whenever no *new*
-fixation began inside the fixation-cross window (`fNfix > 0 && sNfix > 0`), so trials on
-which the observer simply held fixation from the inter-trial interval were dropped and
-appeared as `snfix == 0`. `code/recover_eyetracking_from_edf.py` reconstructs the gaze
-measures for those trials directly from the raw EDF files (validated by reproducing the
-exported values at ~100% on every export-written trial), recovering 4,380 trials across
-the retained sample. See `data/README.md` and the audit reports under `results/report/`
-for full detail.
+The canonical analysis input is **`data/eyetracking_all_recovered.csv`** — every analysis
+script and figure in this release reads this file. The original EyeLink→MATLAB export
+dropped the gaze summary on trials where the observer held fixation from the inter-trial
+interval; `code/recover_eyetracking_from_edf.py` reconstructs those trials from the raw EDF
+files. The original export (`data/eyetracking_all.csv`, identical columns and row count) is
+also shipped for transparency; see `data/README.md` for the column dictionary.
 
 ## Repository layout
 
@@ -38,7 +30,7 @@ for full detail.
 data_release/
 ├── README.md
 ├── pyproject.toml                    # uv-managed Python environment
-├── code/                             # 24 analysis scripts
+├── code/                             # 21 analysis scripts
 │   ├── plot_config.py                # shared figure styling
 │   ├── stats_helpers.py              # shared inference helpers
 │   ├── merge_behavior.py             # raw .mat → behavior_all.csv
@@ -48,18 +40,15 @@ data_release/
 │   ├── analyze_eyetracking.py        # eye-tracking pipeline (recovered) → results/eyetracking/
 │   ├── make_figure1.py               # paradigm figure
 │   ├── make_results_figures.py       # fig 2 / 3 / 4 / S2 / 5
-│   ├── first_saccade_latency_by_repetition.py  # §S6 present first-saccade latency → figS3
-│   ├── revision_review_qc.py         # canonical QC: 5-measure absent family, composite, Hotelling, pooled capture
-│   ├── equivalence_and_correction_audit.py  # TOST + Holm/BH for the absent family
-│   ├── first_saccade_latency_audit.py       # first-saccade latency partition
-│   ├── rep_truncation_check.py       # rep 1–3 truncation audit
-│   ├── rep_aware_rt_audit.py         # repetition-aware RT audit (DDM rep-mixture)
-│   ├── absent_state_inertia_audit.py        # reviewer audit: caution vs. task-set inertia
-│   ├── reviewer_primary_family_audit.py     # reviewer audit: primary absent-trial family
+│   ├── first_saccade_latency_by_repetition.py  # §S7 present first-saccade latency → figS3
+│   ├── revision_review_qc.py         # headline stats: 5-measure absent family, composite, Hotelling, pooled capture
+│   ├── equivalence_and_correction_audit.py  # §S4 equivalence (TOST) + Holm/BH corrections for the absent family
+│   ├── first_saccade_latency_audit.py       # §S6 first-saccade latency partition
+│   ├── rep_truncation_check.py       # §3.5 rep 1–3 repetition-slope tests
+│   ├── rep_aware_rt_audit.py         # §3.5 repetition-aware RT interference (DDM rep-mixture)
+│   ├── absent_state_inertia_audit.py        # §S8 caution vs. task-set inertia (Table S2)
+│   ├── reviewer_primary_family_audit.py     # primary absent-trial family summary
 │   ├── exclusion_audit.py            # subject-exclusion rationale
-│   ├── tar_latency_zero_sentinel_audit.py   # documents the zero-sentinel that motivated recovery
-│   ├── recovered_contrasts_audit.py         # published vs. masked vs. recovered contrasts
-│   ├── recovered_first_saccade_audit.py     # published vs. masked vs. recovered first-saccade latency
 │   ├── fit_hssm_ddm_three_level.py   # HSSM M0–M3 hierarchical Bayesian DDM
 │   ├── post_fit_hssm_contrasts.py    # cell contrasts from HSSM InferenceData
 │   └── fit_vkf_ddm_reduced_va_subjectwise.py  # reduced VKF (Null/v/a/va)
@@ -75,7 +64,7 @@ data_release/
 ├── results/
 │   ├── behavior/                     # behavioural ANOVA tables + summary
 │   ├── eyetracking/                  # eye-tracking ANOVA tables + QC (from recovered data)
-│   ├── report/                       # audit / QC markdown reports (see below)
+│   ├── report/                       # per-script QC/statistics markdown reports
 │   ├── modeling_hssm_three_level_full/  # HSSM summary CSVs/JSON + LOO + cell contrasts
 │   │                                    # NOTE: large *_idata.nc files are NOT shipped;
 │   │                                    # regenerate with fit_hssm_ddm_three_level.py
@@ -108,28 +97,22 @@ All analysis commands are run from the `data_release/` root.
 
 ### Reproduce the manuscript statistics
 
+Each script reads the shipped CSVs and writes its tables to `results/`. Together they regenerate every statistic in the Results and Supplementary:
+
 ```bash
 uv run python code/analyze_behavior.py                 # behavioural ANOVAs/descriptives → results/behavior/
-uv run python code/analyze_eyetracking.py              # eye-tracking ANOVAs/descriptives (recovered) → results/eyetracking/
-uv run python code/revision_review_qc.py               # 5-measure absent family, directional composite, Hotelling T², pooled capture
-uv run python code/equivalence_and_correction_audit.py # TOST + Holm/BH on the absent family
-uv run python code/rep_truncation_check.py             # rep 1–3 truncation slope tests
-uv run python code/first_saccade_latency_audit.py      # first-saccade latency partition
-uv run python code/rep_aware_rt_audit.py               # repetition-aware RT audit (DDM rep-mixture)
-```
-
-Additional reviewer-response and recovery audits (each writes to `results/report/`, or prints a comparison table):
-
-```bash
-uv run python code/absent_state_inertia_audit.py       # caution vs. task-set inertia
-uv run python code/reviewer_primary_family_audit.py    # primary absent-trial family
+uv run python code/analyze_eyetracking.py              # eye-tracking ANOVAs/descriptives → results/eyetracking/
+uv run python code/revision_review_qc.py               # headline absent family, directional composite, Hotelling T², pooled capture
+uv run python code/rep_aware_rt_audit.py               # §3.5 repetition-aware RT interference
+uv run python code/rep_truncation_check.py             # §3.5 rep 1–3 repetition-slope tests
+uv run python code/first_saccade_latency_audit.py      # §S6 first-saccade latency partition
+uv run python code/equivalence_and_correction_audit.py # §S4 equivalence (TOST) + Holm/BH corrections
+uv run python code/absent_state_inertia_audit.py       # §S8 caution vs. task-set inertia (Table S2)
+uv run python code/reviewer_primary_family_audit.py    # primary absent-trial family summary
 uv run python code/exclusion_audit.py                  # subject-exclusion rationale
-uv run python code/tar_latency_zero_sentinel_audit.py  # the zero-sentinel that motivated EDF recovery
-uv run python code/recovered_contrasts_audit.py        # published vs. masked vs. recovered (prints)
-uv run python code/recovered_first_saccade_audit.py    # published vs. masked vs. recovered first-saccade latency (prints)
 ```
 
-The `revision_review_qc.py` report reproduces the paper's headline distractor-absent numbers exactly: RT +113.3 ms, error −0.91 pp, target latency +6.9 ms, total fixations +0.34, final-target dwell +80.5 ms; directional composite *t*(20) = 3.01, *p* = .007 (eye-only *t* = 2.31); Hotelling *T*² = 13.95, *F*(5, 16) = 2.23, *p* = .101; trial-pooled oculomotor capture +7.9 pp, *t*(20) = 3.94.
+`revision_review_qc.py` reproduces the paper's headline distractor-absent numbers exactly: RT +113.3 ms, error −0.91 pp, target latency +6.9 ms, total fixations +0.34, final-target dwell +80.5 ms; directional composite *t*(20) = 3.01, *p* = .007 (eye-only *t* = 2.31); Hotelling *T*² = 13.95, *F*(5, 16) = 2.23, *p* = .101; trial-pooled oculomotor capture +7.9 pp, *t*(20) = 3.94.
 
 ### Reproduce all manuscript figures
 

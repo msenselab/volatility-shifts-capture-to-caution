@@ -27,9 +27,7 @@ for those trials directly from the raw EDF files, exactly replicating the export
 export-written trial, which validates the reconstruction). 4,380 trials are recovered
 across the retained sample; the six gaze columns (`snfix`, `first_fix`, `tar_latency`,
 `dist_latency`, `final_target_dwell_time`, `first_fix_latency`) are refilled and all other
-columns are unchanged. See `results/report/trial_recovery_audit.md`,
-`results/report/tar_latency_zero_sentinel_audit.md`, and the published-vs-masked-vs-recovered
-comparisons printed by `recovered_contrasts_audit.py` / `recovered_first_saccade_audit.py`.
+columns are unchanged.
 
 The raw EyeLink `.edf` files (~4.5 GB) are too large to ship here; the already-recovered
 CSV is provided instead. To rebuild it, obtain the EDFs from the authors, place them in
